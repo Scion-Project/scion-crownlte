@@ -1,12 +1,13 @@
 <!-- SPDX-License-Identifier: MIT-0 -->
 # Samsung Galaxy Note9 (crownlte, SM-N960F, Exynos 9810)
 
-**Nothing in this repository has run on a Note9.** Nobody working on HakiOS has one. Everything here is written from
-Samsung's device trees and the Galaxy S9 port ([scion-starlte](https://github.com/Scion-Project/scion-starlte)), which
-has run on an S9. (The S9+, the same board by those trees, has since run iOS 16.5 on a contributor's phone:
-[scion-star2lte](https://github.com/Scion-Project/scion-star2lte).) This repository is for the iOS 16.5 line; iOS 27 has been
-built for the S9 only. Every area in `device.conf` is "missing" (its note says what is written for it), and every
-driver is off until its boot-argument. If you have a Note9 and want to try, read "First runs" below first, and keep
+**The Note9 has run iOS 16.5: cooblg's port** ([github.com/cooblg/scion-kernel](https://github.com/cooblg/scion-kernel), branch
+`note9`), on an SM-N960N, round by round, on Scion's kernel; `device.conf`'s states are what it reported (its README.ko.md at
+f75fcb45), and its notes say which parts are in Scion's drivers yet (the power and GPU work is, through Scion-Project/scion-kernel
+#888, #892, #895 and #896 and Scion-Project/xnu#177; the panel's own wake sequence, the S Pen, the video encoder and the userland
+hooks are still in his branch). The rest of this repository was written from Samsung's device trees and the Galaxy S9 port
+([scion-starlte](https://github.com/Scion-Project/scion-starlte)). This repository is for the iOS 16.5 line; iOS 27 has been
+built for the S9 only. Every driver is off until its boot-argument. If you have a Note9 and want to try, read "First runs" below first, and keep
 your EFS backup off the phone.
 
 **The repository.** This is the Galaxy Note9's device repository, checked out at `devices/crownlte` of

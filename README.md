@@ -118,16 +118,16 @@ The universal TWRP installer (Scion-Project/scion-installer, `universal/`) makes
 
 What `mkimage.sh -U` puts in an image with nothing given (`configs/crownlte.config`, its last section; the installer makes
 the same image, with no time limit): all eight cores (`cpus=8 bootcpu=2 m3_prep=3 pan=0 isa_floor=1 cpufreq_gov=1`), the keys
-(`exynos_keys=1`), the touch screen (`s6sy761=1`), the battery (`max77705=1`), the GPU and its display planes (`mali=9
+(`exynos_keys=1`), the touch screen (`s6sy761=1`), the battery and the vibration motor (`max77705=1 max77705_haptic=1`), the GPU and its display planes (`mali=9
 mali_gov=1 fb_dpp=1 fb_zc=1`), the thermal stop and the log for TWRP (`tmu=3 esslog=1`), the flash through the loader
-(`ufs=2 system_apfs=ufs_SYSTEM`) and the speakers (`abox=8 max98512=3`). These are the drivers cooblg's port ran on its
-SM-N960N with these values and that are in Scion's tree. An argument given to `mkimage.sh` goes over its default, the rest
+(`ufs=2 system_apfs=ufs_SYSTEM`). This is the set two owners reported working with Scion's installer, added a step at a
+time: an SM-N960F (#2) and a Korean SM-N960N (#3). `pan=0` is needed on this phone: with PAN on, the M3s panic or hang (#2). An argument given to `mkimage.sh` goes over its default, the rest
 stay (`cpus=2 mali=0` and so on take a driver out again).
 
 Not in the defaults: the panel's brightness (below, "What is missing"), Wi-Fi and Bluetooth (they need the firmware of your
-own phone: `wifi_pcie=6 brcmfmac=8 brcmfmac_poll=1 brcmfmac_tcm_idx=1`, `bt=7`), the vibration motor, the flashlight and the
-USB log (`max77705_haptic=1`, `torch=3`, `usb_gadget=5 max77705_usbsw=1`: not seen on a Note9), the cameras, the video
-decoder, the sensor hub and the microphone.
+own phone: `wifi_pcie=6 brcmfmac=8 brcmfmac_poll=1 brcmfmac_tcm_idx=1`, `bt=7`), the speakers (`abox=8 max98512=3`: no
+sound on the SM-N960F with Scion's tree, #2; they work in cooblg's branch), the flashlight and the USB log (`torch=3`,
+`usb_gadget=5 max77705_usbsw=1`: not seen on a Note9), the cameras, the video decoder, the sensor hub and the microphone.
 
 ## First runs
 
@@ -137,10 +137,10 @@ Back up BOOT, SYSTEM and EFS in TWRP first and copy them off the phone.
 1. The first run of all was the cautious one (`cpus=2 bootcpu=2 ufs=2 tmu=3 esslog=1`, back to TWRP after 120 s; #978 on
    an SM-N960F): the S9's UEFI starts this phone, the loader says `platform crownlte`, iOS mounts SYSTEM from the flash,
    backboardd shows the Apple logo and SpringBoard starts; no home screen in that time on two A55s without the GPU. To
-   repeat it: `mkimage.sh -U -s 120 cpus=2 mali=0 exynos_keys=0 s6sy761=0 max77705=0 abox=0 max98512=0`.
+   repeat it: `mkimage.sh -U -s 120 cpus=2 mali=0 exynos_keys=0 s6sy761=0 max77705=0 max77705_haptic=0`.
 2. The defaults (above), with `-s 0` or the installer: the home screen. If it does not come, send `/proc/last_kmsg`
    and take the drivers out one at a time (`mali=0` first, then `cpus=2`): the log says which one stopped.
-3. Then one more driver a run: `usb_gadget=5 max77705_usbsw=1` (the log live over USB), `max77705_haptic=1`, `torch=3`.
+3. Then one more driver a run: `usb_gadget=5 max77705_usbsw=1` (the log live over USB), `torch=3`, `abox=8 max98512=3`.
 
 ## What is missing
 

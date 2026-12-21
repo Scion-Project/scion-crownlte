@@ -7,8 +7,9 @@ f75fcb45), and its notes say which parts are in Scion's drivers yet (the power a
 #888, #892, #895 and #896 and Scion-Project/xnu#177; the panel's own wake sequence, the S Pen, the video encoder and the userland
 hooks are still in his branch). The rest of this repository was written from Samsung's device trees and the Galaxy S9 port
 ([scion-starlte](https://github.com/Scion-Project/scion-starlte)). This repository is for the iOS 16.5 line; iOS 27 has been
-built for the S9 only. Every driver is off until its boot-argument. If you have a Note9 and want to try, read "First runs" below first, and keep
-your EFS backup off the phone.
+built for the S9 only. On an SM-N960F Scion's own first image ran on 21 December 2026 (Scion-Project/scion-kernel #978: iOS from the
+flash to the Apple logo and SpringBoard, on two cores and nothing of the board's). The defaults now turn on what was seen working on a
+Note9 ("Defaults" below); every other driver is off until its boot-argument. Keep your EFS backup off the phone.
 
 **The repository.** This is the Galaxy Note9's device repository, checked out at `devices/crownlte` of
 [Scion-Project/scion-kernel](https://github.com/Scion-Project/scion-kernel) (`devices/manifest.conf`,
@@ -108,24 +109,38 @@ In the kernel repository, with this repository and the S9's synced (`tools/hakio
 ```sh
 make crownlte_defconfig && make kernel && make loader     # the loader with your own IPSW's iPhone identity
 (source ./xnu-env.sh; cd userland && GL=1 NO_AIR=1 REST=1 ALONE=1 RC=rc.launchd bash build.sh)   # the small root
-devices/crownlte/mkimage.sh -U -s 60                       # xnu-crownlte.img: the S9's UEFI, a 60 s run
+devices/crownlte/mkimage.sh -U -s 0                        # xnu-crownlte.img: the S9's UEFI, the defaults, no time limit
 ```
 
 The universal TWRP installer (Scion-Project/scion-installer, `universal/`) makes this phone's boot image the same way.
 
+## Defaults
+
+What `mkimage.sh -U` puts in an image with nothing given (`configs/crownlte.config`, its last section; the installer makes
+the same image, with no time limit): all eight cores (`cpus=8 bootcpu=2 m3_prep=3 pan=0 isa_floor=1 cpufreq_gov=1`), the keys
+(`exynos_keys=1`), the touch screen (`s6sy761=1`), the battery (`max77705=1`), the GPU and its display planes (`mali=9
+mali_gov=1 fb_dpp=1 fb_zc=1`), the thermal stop and the log for TWRP (`tmu=3 esslog=1`), the flash through the loader
+(`ufs=2 system_apfs=ufs_SYSTEM`) and the speakers (`abox=8 max98512=3`). These are the drivers cooblg's port ran on its
+SM-N960N with these values and that are in Scion's tree. An argument given to `mkimage.sh` goes over its default, the rest
+stay (`cpus=2 mali=0` and so on take a driver out again).
+
+Not in the defaults: the panel's brightness (below, "What is missing"), Wi-Fi and Bluetooth (they need the firmware of your
+own phone: `wifi_pcie=6 brcmfmac=8 brcmfmac_poll=1 brcmfmac_tcm_idx=1`, `bt=7`), the vibration motor, the flashlight and the
+USB log (`max77705_haptic=1`, `torch=3`, `usb_gadget=5 max77705_usbsw=1`: not seen on a Note9), the cameras, the video
+decoder, the sensor hub and the microphone.
+
 ## First runs
 
-One image a flash, the log read in TWRP after each (`/sys/fs/pstore/pmsg-ramoops-0`, and over USB with `usb_gadget=5`).
+One image a flash, the log read in TWRP after each (`/proc/last_kmsg`, `/sys/fs/pstore/`, and over USB with `usb_gadget=5`).
 Back up BOOT, SYSTEM and EFS in TWRP first and copy them off the phone.
 
-1. `mkimage.sh -U -s 60` with nothing else (`cpus=2 bootcpu=2`): does the S9's UEFI start, does the loader say
-   `platform crownlte (loader_platform=)`, what do `largest free block` and `layout:` say, does the run come back to TWRP
-   after 60 s with the log in pstore.
-2. `usb_gadget=5 max77705_usbsw=1`: the log live over USB (the same PHY and MUIC as the S9's).
-3. `ufs=2 system_apfs=ufs_SYSTEM` with the installer's system image: iOS from the flash.
-4. Then one driver a run, as the S9's README orders them: `exynos_keys=1`, `s6sy761=1` (the Note9's chip is, by its firmware's name `y771_crown`, an S6SY771, which Samsung's one `sec_ts` driver also serves; never tried with this one; if step 4 of the touch driver gets no answer or an odd id, stop there), `max77705=1` (this
-   phone's battery: the log says `max77705: the crownlte's battery`), `max77705_haptic=1`, `mali=9`, `cpufreq_lit=1794000`,
-   `tmu=3`.
+1. The first run of all was the cautious one (`cpus=2 bootcpu=2 ufs=2 tmu=3 esslog=1`, back to TWRP after 120 s; #978 on
+   an SM-N960F): the S9's UEFI starts this phone, the loader says `platform crownlte`, iOS mounts SYSTEM from the flash,
+   backboardd shows the Apple logo and SpringBoard starts; no home screen in that time on two A55s without the GPU. To
+   repeat it: `mkimage.sh -U -s 120 cpus=2 mali=0 exynos_keys=0 s6sy761=0 max77705=0 abox=0 max98512=0`.
+2. The defaults (above), with `-s 0` or the installer: the home screen. If it does not come, send `/proc/last_kmsg`
+   and take the drivers out one at a time (`mali=0` first, then `cpus=2`): the log says which one stopped.
+3. Then one more driver a run: `usb_gadget=5 max77705_usbsw=1` (the log live over USB), `max77705_haptic=1`, `torch=3`.
 
 ## What is missing
 
